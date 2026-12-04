@@ -4386,11 +4386,33 @@ run_current:
 #   sensorless homing.
 ```
 
+### [tmc2262]
+
+Configure a TMC2262 stepper motor driver via SPI with a section such as
+`[tmc2262 stepper_x]`. Options and defaults are the same as
+[tmc5262](#tmc5262), except for TMC5262-only register fields. For sensorless
+homing, use `tmc2262_stepper_x:virtual_endstop` in the stepper section.
+
 ### [tmc5262]
 
-Configure a TMC5262 stepper motor driver via SPI. Define a section with a
-"tmc5262" prefix followed by the name of the corresponding stepper
-(for example, "[tmc5262 stepper_x]").
+Configure a TMC5262 stepper motor driver via SPI with a section such as
+`[tmc5262 stepper_x]`. The `tmc2262.py` and `tmc5262.py` modules define
+model-specific registers and share the helpers in `tmcxx62.py`, which must
+also be installed. Do not add a `[tmcxx62]` configuration section.
+
+The section name selects the chip; there is no automatic detection or
+`chip_type` option. When migrating from the single-file driver, remove
+`chip_type` and use the section name matching the actual hardware. For
+TMC2262, also change sensorless endstops and any status references from
+`tmc5262` to `tmc2262`. STEP, DIR, enable and SPI pin settings are unchanged.
+Different steppers may use different chip models.
+
+For TMC2262, the legacy option `driver_COOL_PI_DOWN_SPEED` is accepted
+as an alias for `driver_COOL_PI_OFF_SPEED`; specify only one. Options
+that wrote read-only or reserved fields in the old TMC2262 implementation
+(`driver_ANGLE_ERROR`, `driver_SGP_RESULT`,
+`driver_COOLSTEP_LOAD_RESERVE`, and `driver_PLL_LOCK_LOSS`) are unsupported
+and should be removed from existing configurations.
 
 This implementation supports SpreadCycle with a physical endstop.
 
@@ -4457,7 +4479,7 @@ run_current:
 #driver_CHM: 0
 #driver_SLOPE_CONTROL: 3
 #   Set the corresponding register field during driver configuration.
-#   See the TMC5262 datasheet for field definitions. The defaults are
+#   See the selected chip's datasheet for field definitions. Defaults are
 #   shown above.
 ```
 
