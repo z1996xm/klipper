@@ -4386,6 +4386,23 @@ run_current:
 #   sensorless homing.
 ```
 
+### [tmc2262]
+
+Configure a TMC2262 stepper motor driver via SPI. Define a section with a
+"tmc2262" prefix followed by the name of the corresponding stepper
+(for example, "[tmc2262 stepper_x]").
+
+This implementation supports SpreadCycle with a physical endstop. Options
+and defaults are the same as [tmc5262](#tmc5262). The TMC2262 has dedicated
+STEP/DIR inputs and does not use the TMC5262 motion-controller fields.
+
+```
+[tmc2262 stepper_x]
+cs_pin:
+run_current:
+#rref: 12000
+```
+
 ### [tmc5262]
 
 Configure a TMC5262 stepper motor driver via SPI. Define a section with a
